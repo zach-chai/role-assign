@@ -6,7 +6,8 @@ export default defineConfig({
   build: { outDir: 'dist' },
   server: {
     proxy: {
-      '/api': 'http://localhost:8787', // wrangler dev
+      // VITE_WORKER_URL is set in docker-compose.yml; falls back to localhost for bare npm dev
+      '/api': process.env.VITE_WORKER_URL ?? 'http://localhost:8787',
     },
   },
 })

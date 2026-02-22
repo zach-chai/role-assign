@@ -110,65 +110,51 @@ avalon/
 
 ## Getting Started
 
-### Prerequisites
+Requires Docker with the Compose plugin. No local Node.js installation needed.
 
-- Node.js 20+
-- A [Cloudflare account](https://cloudflare.com) (free tier is fine)
-- Wrangler CLI (installed as a dev dependency)
-
-### 1. Install dependencies
+### First-time setup
 
 ```bash
-npm install
+# 1. Install dependencies into each service's named volume
+docker compose run --rm worker npm install
+docker compose run --rm frontend npm install
+
+# 2. Apply the DB migration
+docker compose run --rm worker npx wrangler d1 execute DB --local --file drizzle/0000_initial.sql
+
+# 3. Start the app
+docker compose up -d
+
+# 4. Open the app
+open http://localhost:5173
 ```
 
-### 2. Create Cloudflare resources
+> After `docker compose down -v` (which wipes volumes), repeat all steps.
+
+### Startup
 
 ```bash
-# KV namespace (for caching)
-npx wrangler kv namespace create ROOMS_KV
-npx wrangler kv namespace create ROOMS_KV --preview
-
-# D1 database
-npx wrangler d1 create avalon
+docker compose up          # foreground — logs stream to terminal
+docker compose up -d       # background — use `docker compose logs -f` to tail
 ```
 
-Copy the returned IDs into `wrangler.toml`, then regenerate the binding types:
+Worker runs on `:8787`, frontend on `:5173`. Hot reload works for both services.
+
+### Tear down
 
 ```bash
-npm run types   # runs: wrangler types
+docker compose down        # stop containers, keep D1/KV data
+docker compose down -v     # stop containers + wipe all local data (clean slate)
 ```
 
-### 3. Apply the database migration
-
-```bash
-# Local (Miniflare — no account needed)
-npm run db:migrate:local
-
-# Remote (after wrangler.toml has database_id)
-npm run db:migrate:remote
-```
-
-### 4. Local development
-
-Run the Hono worker and Vite dev server in two terminals:
-
-```bash
-# Terminal 1 — API worker on :8787
-npm run dev:worker
-
-# Terminal 2 — Vite SPA on :5173 (proxies /api/* to :8787)
-npm run dev
-```
-
-### 5. Preview (full Pages simulation)
+### Preview (full Pages simulation)
 
 ```bash
 npm run preview
 # Builds frontend + worker, then runs wrangler pages dev
 ```
 
-### 6. Deploy to Cloudflare Pages
+### Deploy to Cloudflare Pages
 
 ```bash
 npm run deploy
@@ -213,7 +199,7 @@ No sessions or JWTs. The `playerId` UUID acts as a bearer credential, stored in 
 
 | Key | Value | TTL | Notes |
 |-----|-------|-----|-------|
-| `room:{CODE}` | `Room` JSON | 5 s | Short TTL for lobby polling |
+| `room:{CODE}` | `Room` JSON | 60 s | Minimum TTL allowed by KV; mutating routes invalidate immediately |
 | `role:{CODE}:{PLAYER_ID}` | `PlayerRoleView` JSON | 4 h | Set once at game start; roles never change |
 
 KV is **never** the source of truth — always populated from D1 and invalidated on writes.

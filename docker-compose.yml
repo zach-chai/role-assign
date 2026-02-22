@@ -1,0 +1,40 @@
+services:
+
+  # Hono API worker — Wrangler + Miniflare (local D1 + KV, no Cloudflare account needed)
+  worker:
+    image: node:22
+    working_dir: /app
+    command: npx wrangler dev worker/index.ts --local --ip 0.0.0.0 --port 8787
+    ports:
+      - "8787:8787"
+    volumes:
+      - .:/app
+      # Separate node_modules per service to avoid concurrent npm install conflicts
+      - worker_node_modules:/app/node_modules
+      # Persist Miniflare state (local D1 + KV data) across restarts
+      - wrangler_state:/app/.wrangler
+    environment:
+      - NODE_ENV=development
+
+  # Svelte frontend — Vite dev server with HMR
+  frontend:
+    image: node:22
+    working_dir: /app
+    command: npx vite --host 0.0.0.0 --port 5173
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - frontend_node_modules:/app/node_modules
+    environment:
+      # Override the proxy target so /api/* reaches the worker service, not localhost
+      - VITE_WORKER_URL=http://worker:8787
+    depends_on:
+      - worker
+
+volumes:
+  # Separate node_modules per service — prevents concurrent npm install corruption
+  worker_node_modules:
+  frontend_node_modules:
+  # Named volume so the local D1 database and KV data survive `docker compose down`
+  wrangler_state:

@@ -1,8 +1,8 @@
 import type { KVNamespace } from '@cloudflare/workers-types'
 import type { Room, PlayerRoleView } from './types'
 
-// Short TTL: keeps polling cheap without serving stale data too long
-const ROOM_TTL = 5
+// KV minimum TTL is 60s; mutating routes call invalidateRoom so freshness is maintained
+const ROOM_TTL = 60
 
 // Roles never change after assignment — cache for the session lifetime
 const ROLE_TTL = 14400

@@ -5,10 +5,11 @@ compatibility_flags = ["nodejs_compat"]
 
 [[kv_namespaces]]
 binding = "ROOMS_KV"
-id = ""         # fill after: wrangler kv namespace create ROOMS_KV
-preview_id = "" # fill after: wrangler kv namespace create ROOMS_KV --preview
+id = "local"         # fill after: wrangler kv namespace create ROOMS_KV
+preview_id = "local" # fill after: wrangler kv namespace create ROOMS_KV --preview
 
 [[d1_databases]]
 binding = "DB"
 database_name = "avalon"
-database_id = "" # fill after: wrangler d1 create avalon
+database_id = "local" # fill after: wrangler d1 create avalon
+migrations_dir = "drizzle"

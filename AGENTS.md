@@ -48,30 +48,32 @@ drizzle/         Committed SQL migrations (source of schema history)
 
 ## Development Commands
 
+### Local Development
+
+Requires Docker with the Compose plugin. No local Node.js installation needed.
+
 ```bash
-# Install dependencies
-npm install
+docker compose up             # start worker (:8787) + frontend (:5173)
+docker compose down           # stop containers (Miniflare state is preserved)
+docker compose logs -f        # tail logs from both services
+docker compose down -v        # stop + wipe the local D1/KV state volume
+```
 
-# Run API worker (port 8787, local D1 + KV via Miniflare)
-npm run dev:worker
+| Port | Service |
+|------|---------|
+| `5173` | Vite frontend — open in browser |
+| `8787` | Wrangler worker — for direct API testing |
 
-# Run Svelte frontend (port 5173, proxies /api/* to :8787)
-npm run dev
+`VITE_WORKER_URL=http://worker:8787` is set in `docker-compose.yml` so the Vite proxy reaches the worker container. No manual config needed.
 
-# Full Pages simulation (build everything, then wrangler pages dev)
-npm run preview
+### Other Commands
 
-# Type-check worker
-npx tsc --project tsconfig.worker.json --noEmit
+```bash
+npm run preview               # full Pages simulation (build + wrangler pages dev)
+npm run deploy                # build + wrangler pages deploy
 
-# Type-check frontend
-npx tsc --project tsconfig.json --noEmit
-
-# Build frontend only
-npx vite build
-
-# Deploy
-npm run deploy
+npx tsc --project tsconfig.worker.json --noEmit   # type-check worker
+npx tsc --project tsconfig.json --noEmit          # type-check frontend
 ```
 
 ---

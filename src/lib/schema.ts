@@ -1,4 +1,5 @@
 import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
+import { relations } from 'drizzle-orm'
 
 export const rooms = sqliteTable('rooms', {
   code:      text('code').primaryKey(),
@@ -16,3 +17,11 @@ export const players = sqliteTable('players', {
   isHost:   integer('is_host', { mode: 'boolean' }).notNull().default(false),
   roleId:   text('role_id'), // null until game starts
 })
+
+export const roomsRelations = relations(rooms, ({ many }) => ({
+  players: many(players),
+}))
+
+export const playersRelations = relations(players, ({ one }) => ({
+  room: one(rooms, { fields: [players.roomCode], references: [rooms.code] }),
+}))

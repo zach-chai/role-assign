@@ -1,11 +1,11 @@
 import { drizzle } from 'drizzle-orm/d1'
 import { eq } from 'drizzle-orm'
-import { rooms, players } from './schema'
+import { rooms, players, roomsRelations, playersRelations } from './schema'
 import type { D1Database } from '@cloudflare/workers-types'
 import type { Room } from './types'
 
 export function createDb(d1: D1Database) {
-  return drizzle(d1, { schema: { rooms, players } })
+  return drizzle(d1, { schema: { rooms, players, roomsRelations, playersRelations } })
 }
 
 export async function getRoomFromDb(d1: D1Database, code: string): Promise<Room | null> {
